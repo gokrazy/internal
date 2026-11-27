@@ -658,10 +658,11 @@ func (fw *Writer) Flush() error {
 		}
 	}
 
-	// Blow up FAT to at least 4085 usable entries so that 16-bit FAT values
+	// Blow up FAT to at least 4087 usable entries so that 16-bit FAT values
 	// must be used, which is more convenient and the only size of FAT
-	// values we support.
-	if padding := 4085 - fw.usableFATEntries(); padding > 0 {
+	// values we support. Different FAT implementations use different thresholds
+	// to decide between FAT12 and FAT16, but 4087 makes all choose FAT16.
+	if padding := 4087 - fw.usableFATEntries(); padding > 0 {
 		pad := make([]uint16, padding)
 		fw.fat = append(fw.fat, pad...)
 	}
