@@ -658,11 +658,18 @@ func (fw *Writer) Flush() error {
 		}
 	}
 
+	// Instead of risking a corrupt image, fail loudly when exceeding FAT16.
+	ufe := fw.usableFATEntries()
+	const maxFAT16Clusters = 65524
+	if ufe > maxFAT16Clusters {
+		return fmt.Errorf("image too large: %d clusters, FAT16 is limited to %d (%d MB)", ufe, maxFAT16Clusters, maxFAT16Clusters*clusterSize>>20)
+	}
+
 	// Blow up FAT to at least 4087 usable entries so that 16-bit FAT values
 	// must be used, which is more convenient and the only size of FAT
 	// values we support. Different FAT implementations use different thresholds
 	// to decide between FAT12 and FAT16, but 4087 makes all choose FAT16.
-	if padding := 4087 - fw.usableFATEntries(); padding > 0 {
+	if padding := 4087 - ufe; padding > 0 {
 		pad := make([]uint16, padding)
 		fw.fat = append(fw.fat, pad...)
 	}
