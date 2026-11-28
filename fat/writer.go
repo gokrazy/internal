@@ -201,7 +201,7 @@ func (fw *Writer) currentCluster() uint16 {
 
 func (fw *Writer) dir(path string) (*directory, error) {
 	cur := fw.root
-	for _, component := range strings.Split(path, "/") {
+	for component := range strings.SplitSeq(path, "/") {
 		if component == "" {
 			continue
 		}
@@ -372,7 +372,7 @@ func (fw *Writer) writeBootSector(w io.Writer, fatSectors, reservedSectors int) 
 		bootCode            = [448]byte{}
 		bootSectorSignature = [2]byte{0x55, 0xAA}
 	)
-	for _, v := range []interface{}{
+	for _, v := range []any{
 		jumpCode,                // jump code: intel 80x86 jump instruction
 		OEM,                     // OEM
 		sectorSize,              // in bytes
@@ -493,7 +493,7 @@ func (fw *Writer) writeDirEntries(w io.Writer, d *directory) error {
 	if d.parent == nil {
 		// For the root directory, include a volume label directory entry as
 		// first entry, too:
-		for _, v := range []interface{}{
+		for _, v := range []any{
 			[11]byte{'g', 'o', 'k', 'r', 'a', 'z', 'y', ' ', ' ', ' ', ' '},
 			uint8(attrVolumeId),
 			[20]byte{},
@@ -529,7 +529,7 @@ func (fw *Writer) writeDirEntries(w io.Writer, d *directory) error {
 					order |= 0x40 // LAST_LONG_ENTRY
 				}
 				namebuf := buf[i*13*2:]
-				for _, v := range []interface{}{
+				for _, v := range []any{
 					order,               // order in the sequence of long dir entries
 					namebuf[0 : 0+10],   // characters 1-5
 					byte(attrLongName),  // always attrLongName
@@ -551,7 +551,7 @@ func (fw *Writer) writeDirEntries(w io.Writer, d *directory) error {
 		copy(primaryb[:], []byte(primary))
 		var extb [3]byte
 		copy(extb[:], []byte(ext))
-		for _, v := range []interface{}{
+		for _, v := range []any{
 			primaryb,
 			extb,
 			entry.Attr(),

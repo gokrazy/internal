@@ -42,8 +42,8 @@ func (v Value) BaseURL(httpPort, httpsPort, schema, hostname, pw string) (*url.U
 		port = httpsPort
 		defaultPort = "443"
 	}
-	if strings.HasPrefix(v.Update, ":") {
-		port = strings.TrimPrefix(v.Update, ":")
+	if after, ok := strings.CutPrefix(v.Update, ":"); ok {
+		port = after
 	}
 	v.Update = schema + "://gokrazy:" + pw + "@" + hostname
 	if port != defaultPort {

@@ -22,7 +22,7 @@ func FuzzSizes(f *testing.F) {
 		}
 		nInp := len(inp) / 4
 		validationInp := inp
-		for cnt := 0; cnt < nInp; cnt++ {
+		for range nInp {
 			fileSize := binary.LittleEndian.Uint32(validationInp[:4])
 			validationInp = validationInp[4:]
 			if fileSize > 1*1024*1024 {
@@ -40,7 +40,7 @@ func FuzzSizes(f *testing.F) {
 			t.Fatal(err)
 		}
 
-		for cnt := 0; cnt < nInp; cnt++ {
+		for cnt := range nInp {
 			fileSize := binary.LittleEndian.Uint32(inp[:4])
 			inp = inp[4:]
 

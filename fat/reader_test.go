@@ -40,7 +40,6 @@ func TestUnmarshalTimeDate(t *testing.T) {
 			want: time.Date(2106, 2, 6, 10, 32, 2, 0, time.UTC),
 		},
 	} {
-		entry := entry // copy
 		t.Run(entry.want.String(), func(t *testing.T) {
 			t.Parallel()
 			got := unmarshalTimeDate(entry.t, entry.d)

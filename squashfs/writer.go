@@ -554,10 +554,7 @@ func (f *file) Write(p []byte) (n int, err error) {
 }
 
 func (f *file) writeBlock() error {
-	n := f.buf.Len()
-	if n > dataBlockSize {
-		n = dataBlockSize
-	}
+	n := min(f.buf.Len(), dataBlockSize)
 	// Feed dataBlockSize bytes to the compressor
 	b := f.buf.Bytes()
 	block := b[:n]

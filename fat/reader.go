@@ -95,9 +95,9 @@ func (r *Reader) Extents(path string) (offset int64, length int64, err error) {
 
 	numDirEntries := int(r.rootDirEntries)
 
-	components := strings.Split(path[1:], "/")
-	for _, component := range components {
-		for i := 0; i < numDirEntries; i++ {
+	components := strings.SplitSeq(path[1:], "/")
+	for component := range components {
+		for i := range numDirEntries {
 			if _, err := r.r.Seek(dirOffset+int64(i*32), io.SeekStart); err != nil {
 				return 0, 0, err
 			}
@@ -167,9 +167,9 @@ func (r *Reader) ModTime(path string) (time.Time, error) {
 
 	numDirEntries := int(r.rootDirEntries)
 
-	components := strings.Split(path[1:], "/")
-	for _, component := range components {
-		for i := 0; i < numDirEntries; i++ {
+	components := strings.SplitSeq(path[1:], "/")
+	for component := range components {
+		for i := range numDirEntries {
 			if _, err := r.r.Seek(dirOffset+int64(i*32), io.SeekStart); err != nil {
 				return time.Time{}, err
 			}

@@ -163,7 +163,6 @@ func TestUnsquashfs(t *testing.T) {
 		{"testbin", fbin},
 		{"subdir/third file (in subdir)", strings.NewReader("contents\n")},
 	} {
-		entry := entry // copy
 		t.Run(entry.path, func(t *testing.T) {
 			t.Parallel()
 			in, err := os.Open(filepath.Join(out, "x", entry.path))

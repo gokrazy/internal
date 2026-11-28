@@ -10,21 +10,21 @@ import (
 	"github.com/gokrazy/internal/humanize"
 )
 
-var bytesTransferred uint64
+var bytesTransferred atomic.Uint64
 
 func Reset() uint64 {
-	return atomic.SwapUint64(&bytesTransferred, 0)
+	return bytesTransferred.Swap(0)
 }
 
 type Writer struct{}
 
 func (w Writer) Write(p []byte) (n int, err error) {
-	atomic.AddUint64(&bytesTransferred, uint64(len(p)))
+	bytesTransferred.Add(uint64(len(p)))
 	return len(p), nil
 }
 
 type Reporter struct {
-	total uint64
+	total atomic.Uint64
 
 	mu     sync.Mutex
 	status string
@@ -37,7 +37,7 @@ func (p *Reporter) SetStatus(status string) {
 }
 
 func (p *Reporter) SetTotal(total uint64) {
-	atomic.StoreUint64(&p.total, total)
+	p.total.Store(total)
 }
 
 func (p *Reporter) getStatus() string {
@@ -49,11 +49,11 @@ func (p *Reporter) getStatus() string {
 func (p *Reporter) Report(ctx context.Context) {
 	ticker := time.NewTicker(1 * time.Second)
 	defer ticker.Stop()
-	last := atomic.LoadUint64(&bytesTransferred)
+	last := bytesTransferred.Load()
 	for {
 		select {
 		case <-ticker.C:
-			transferred := atomic.LoadUint64(&bytesTransferred)
+			transferred := bytesTransferred.Load()
 			if transferred < last {
 				// transferred was reset
 				last = 0
@@ -62,7 +62,7 @@ func (p *Reporter) Report(ctx context.Context) {
 			last = transferred
 			rate := humanize.BPS(bytesPerS)
 			status := rate
-			if total := atomic.LoadUint64(&p.total); total > 0 {
+			if total := p.total.Load(); total > 0 {
 				pct := float64(transferred) / float64(total) * 100
 				status = fmt.Sprintf("%02.2f%% of %s, uploading at %s",
 					pct,

@@ -30,7 +30,7 @@ func GetTLSHttpClientByTLSFlag(tlsFlag string, tlsInsecure bool, baseUrl *url.UR
 	foundMatchingCertificate := false
 	// Append user specified certificate(s)
 	if tlsFlag != "self-signed" && tlsFlag != "" {
-		usrCert := strings.Split(tlsFlag, ",")[0]
+		usrCert, _, _ := strings.Cut(tlsFlag, ",")
 		certBytes, err := os.ReadFile(usrCert)
 		if err != nil {
 			return nil, false, fmt.Errorf("reading user specified certificate %s: %v", usrCert, err)
