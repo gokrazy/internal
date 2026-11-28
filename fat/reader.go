@@ -126,8 +126,8 @@ func (r *Reader) Extents(path string) (offset int64, length int64, err error) {
 			// TODO: read long file names entries instead (with fallback for older installations)
 			primary, ext := shortFileName(component, make(map[string]bool))
 			shortName := strings.TrimSpace(primary)
-			if ext != "" {
-				shortName += "." + strings.TrimSpace(ext)
+			if ext := strings.TrimSpace(ext); ext != "" {
+				shortName += "." + ext
 			}
 			if strings.ToLower(name) != strings.ToLower(shortName) &&
 				name != component /* for backwards compatibility */ {
@@ -198,8 +198,8 @@ func (r *Reader) ModTime(path string) (time.Time, error) {
 			// TODO: read long file names entries instead (with fallback for older installations)
 			primary, ext := shortFileName(component, make(map[string]bool))
 			shortName := strings.TrimSpace(primary)
-			if ext != "" {
-				shortName += "." + strings.TrimSpace(ext)
+			if ext := strings.TrimSpace(ext); ext != "" {
+				shortName += "." + ext
 			}
 			if strings.ToLower(name) != strings.ToLower(shortName) &&
 				name != component /* for backwards compatibility */ {
