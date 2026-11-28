@@ -1,6 +1,6 @@
 module github.com/gokrazy/internal
 
-go 1.24
+go 1.26
 
 require (
 	github.com/google/go-cmp v0.5.9
